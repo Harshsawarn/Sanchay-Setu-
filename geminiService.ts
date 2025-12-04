@@ -1,8 +1,23 @@
+
 import { GoogleGenAI } from "@google/genai";
 import { UserProfile, Transaction, Goal } from './types';
 
-// Initialize Gemini Client
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+// Lazy initialize Gemini Client
+let ai: GoogleGenAI | null = null;
+
+const getAiClient = () => {
+  if (!ai) {
+    try {
+      const apiKey = process.env.API_KEY;
+      if (apiKey) {
+        ai = new GoogleGenAI({ apiKey });
+      }
+    } catch (e) {
+      console.warn("Failed to initialize Gemini Client (Missing API Key or Environment)");
+    }
+  }
+  return ai;
+};
 
 /**
  * Generates a personalized financial tip based on user data.
@@ -13,9 +28,11 @@ export const generateFinancialTip = async (
   goals: Goal[]
 ): Promise<string> => {
   
-  if (!process.env.API_KEY) {
+  const client = getAiClient();
+
+  if (!client) {
     console.warn("API Key missing, returning static tip");
-    return "Ensure you save at least 10% of your income for emergencies.";
+    return "Ensure you save at least 10% of your income for emergencies. (AI Unavailable)";
   }
 
   try {
@@ -36,7 +53,7 @@ export const generateFinancialTip = async (
       Focus on simple habits.
     `;
 
-    const response = await ai.models.generateContent({
+    const response = await client.models.generateContent({
       model: 'gemini-2.5-flash',
       contents: `Context: ${context}\n\nTask: ${prompt}`,
     });

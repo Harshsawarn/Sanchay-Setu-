@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { 
   UserProfile, 
@@ -12,7 +13,6 @@ import Score from './components/Score';
 import Learn from './components/Learn';
 import BottomNav from './components/BottomNav';
 import ProfileModal from './components/ProfileModal';
-import { Menu } from 'lucide-react';
 
 // Custom Logo Component
 const Logo = () => (

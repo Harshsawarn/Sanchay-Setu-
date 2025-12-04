@@ -1,7 +1,8 @@
+
 import React, { useState } from 'react';
 import { UserProfile, Language } from '../types';
 import { getTranslation } from '../translations';
-import { BookOpen, PlayCircle, X, ArrowRight, Lightbulb } from 'lucide-react';
+import { BookOpen, PlayCircle, X, ArrowRight, Lightbulb, Wallet, AlertCircle, ShieldCheck } from 'lucide-react';
 
 interface Props {
   profile: UserProfile;
@@ -113,8 +114,5 @@ const Learn: React.FC<Props> = ({ profile }) => {
     </div>
   );
 };
-
-// Icon imports that were missing in the context
-import { Wallet, AlertCircle, ShieldCheck } from 'lucide-react';
 
 export default Learn;
