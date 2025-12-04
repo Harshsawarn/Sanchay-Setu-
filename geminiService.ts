@@ -6,18 +6,24 @@ import { UserProfile, Transaction, Goal } from './types';
 let ai: GoogleGenAI | null = null;
 
 const getAiClient = () => {
-  if (!ai) {
-    try {
-      // Safe check for environment variable to prevent browser crash
-      // @ts-ignore
-      const apiKey = (typeof process !== 'undefined' && process.env) ? process.env.API_KEY : null;
-      
-      if (apiKey) {
-        ai = new GoogleGenAI({ apiKey });
-      }
-    } catch (e) {
-      console.warn("Environment check failed, defaulting to demo mode.");
+  if (ai) return ai;
+
+  try {
+    // Strictly obtain API key from process.env.API_KEY as required.
+    // We add a safety check for 'process' to avoid crashes in some browser environments (Vite/white screen fix).
+    let apiKey = '';
+    
+    if (typeof process !== 'undefined' && process.env && process.env.API_KEY) {
+      apiKey = process.env.API_KEY;
     }
+
+    if (apiKey) {
+      ai = new GoogleGenAI({ apiKey });
+    } else {
+      console.warn("API_KEY not found in environment variables. running in offline/demo mode.");
+    }
+  } catch (error) {
+    console.error("Failed to initialize Gemini Client:", error);
   }
   return ai;
 };
@@ -33,9 +39,9 @@ export const generateFinancialTip = async (
   
   const client = getAiClient();
 
-  // --- DEMO MODE (Fallback if no API Key) ---
+  // --- DEMO MODE (Fallback if no API Key or Init Failed) ---
   if (!client) {
-    console.log("Running in Demo Mode (No API Key found)");
+    console.log("Gemini Client not available. Returning demo tip.");
     
     // Simulate network delay for effect
     await new Promise(resolve => setTimeout(resolve, 1500));
