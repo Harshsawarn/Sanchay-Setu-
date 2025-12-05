@@ -39,27 +39,45 @@ const App: React.FC = () => {
 
   // --- Persistence Logic ---
   useEffect(() => {
-    const storedProfile = localStorage.getItem('sanchay_user');
-    const storedTx = localStorage.getItem('sanchay_transactions');
-    const storedGoals = localStorage.getItem('sanchay_goals');
+    try {
+      const storedProfile = localStorage.getItem('sanchay_user');
+      const storedTx = localStorage.getItem('sanchay_transactions');
+      const storedGoals = localStorage.getItem('sanchay_goals');
 
-    if (storedProfile) setUserProfile(JSON.parse(storedProfile));
-    if (storedTx) setTransactions(JSON.parse(storedTx));
-    if (storedGoals) setGoals(JSON.parse(storedGoals));
-    
-    setLoading(false);
+      if (storedProfile) {
+        setUserProfile(JSON.parse(storedProfile));
+      }
+      if (storedTx) {
+        setTransactions(JSON.parse(storedTx));
+      }
+      if (storedGoals) {
+        setGoals(JSON.parse(storedGoals));
+      }
+    } catch (error) {
+      console.error("Error loading data from localStorage:", error);
+      // If data is corrupted, clear it to allow app to start
+      localStorage.clear();
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
-    if (userProfile) localStorage.setItem('sanchay_user', JSON.stringify(userProfile));
+    try {
+      if (userProfile) localStorage.setItem('sanchay_user', JSON.stringify(userProfile));
+    } catch (e) { console.error("Save error", e); }
   }, [userProfile]);
 
   useEffect(() => {
-    localStorage.setItem('sanchay_transactions', JSON.stringify(transactions));
+    try {
+      localStorage.setItem('sanchay_transactions', JSON.stringify(transactions));
+    } catch (e) { console.error("Save error", e); }
   }, [transactions]);
 
   useEffect(() => {
-    localStorage.setItem('sanchay_goals', JSON.stringify(goals));
+    try {
+      localStorage.setItem('sanchay_goals', JSON.stringify(goals));
+    } catch (e) { console.error("Save error", e); }
   }, [goals]);
 
   // --- Handlers ---
@@ -107,7 +125,7 @@ const App: React.FC = () => {
     <div className="flex h-screen items-center justify-center bg-sanchay-50">
       <div className="animate-pulse flex flex-col items-center">
         <Logo />
-        <h1 className="text-2xl font-bold text-sanchay-800 mt-4 tracking-tight">Sanchay Setu</h1>
+        <h1 className="text-2xl font-bold text-sanchay-800 mt-4 tracking-tight">Loading...</h1>
       </div>
     </div>
   );
